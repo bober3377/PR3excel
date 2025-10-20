@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Деканат - Управление группами</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .export-btn {
+            background-color: #2196F3;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .export-btn:hover {
+            background-color: #0b7dda;
+        }
+
+        .form-container {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+
+        .buttons {
+            margin-top: 20px;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        button#resetBtn {
+            background-color: #f44336;
+        }
+
+        button#resetBtn:hover {
+            background-color: #da190b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .actions {
+            white-space: nowrap;
+        }
+
+        .actions button {
+            padding: 5px 10px;
+            margin: 2px;
+            font-size: 12px;
+        }
+
+        .actions button:first-child {
+            background-color: #2196F3;
+        }
+
+        .actions button:first-child:hover {
+            background-color: #0b7dda;
+        }
+
+        .actions button:last-child {
+            background-color: #f44336;
+        }
+
+        .actions button:last-child:hover {
+            background-color: #da190b;
+        }
+
+        .alert {
+            padding: 10px;
+            background-color: #ffebee;
+            color: #c62828;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .success {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-actions">
+            <h2>📚 Управление группами - Деканат</h2>
+            <button class="export-btn" onclick="exportToExcel()">
+                📊 Экспорт в Excel
+            </button>
+        </div>
+
+        <div class="alert" id="messageAlert"></div>
+
+        <div class="form-container">
+            <h3>✏️ Форма редактирования группы</h3>
+            <input type="hidden" id="groupId" />
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="Kurs">Курс (Kurs):</label>
+                    <input id="Kurs" type="text" placeholder="Например: ИТ-21" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="col_studentov">Количество студентов:</label>
+                    <input id="col_studentov" type="number" min="1" placeholder="Минимум 1" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="casi">Объем часов (casi):</label>
+                    <input id="casi" type="number" min="1" placeholder="Минимум 1 час" required />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group" style="flex: 2;">
+                    <label for="Fio_prepoda">ФИО преподавателя:</label>
+                    <input id="Fio_prepoda" placeholder="Например: Иванов И.И." required />
+                </div>
+
+                <div class="form-group" style="flex: 2;">
+                    <label for="dIscipline">Название дисциплины:</label>
+                    <input id="dIscipline" placeholder="Например: Программирование" required />
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button id="saveBtn">💾 Сохранить</button>
+                <button id="resetBtn">🔄 Сбросить</button>
+            </div>
+        </div>
+
+        <h3>📋 Список групп</h3>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Курс</th>
+                        <th>Студенты</th>
+                        <th>Часы</th>
+                        <th>Преподаватель</th>
+                        <th>Дисциплина</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="groupsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Функция для показа сообщений
+        function showMessage(message, isSuccess = false) {
+            const alert = document.getElementById('messageAlert');
+            alert.textContent = message;
+            alert.className = isSuccess ? 'alert success' : 'alert';
+            alert.style.display = 'block';
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        // Функция экспорта в Excel
+        function exportToExcel() {
+            // Просто переходим по ссылке, FastAPI вернет файл
+            window.open('/api/groups/export/excel', '_blank');
+        }
+
+        // Получение всех групп
+        async function getGroups() {
+            try {
+                const response = await fetch("/api/groups", {
+                    method: "GET",
+                    headers: { "Accept": "application/json" }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Ошибка HTTP: ${response.status}`);
+                }
+
+                const groups = await response.json();
+                const tbody = document.getElementById("groupsTableBody");
+                tbody.innerHTML = "";
+
+                if (groups.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">Нет данных о группах</td></tr>';
+                    return;
+                }
+
+                groups.forEach(group => {
+                    tbody.appendChild(createTableRow(group));
+                });
+
+            } catch (error) {
+                showMessage(`Ошибка при загрузке групп: ${error.message}`);
+                console.error("Error:", error);
+            }
+        }
+
+        // Получение одной группы
+        async function getGroup(id) {
+            try {
+                const response = await fetch(`/api/groups/${id}`, {
+                    method: "GET",
+                    headers: { "Accept": "application/json" }
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Группа не найдена');
+                }
+
+                const group = await response.json();
+                fillForm(group);
+
+            } catch (error) {
+                showMessage(error.message);
+                console.error("Error:", error);
+            }
+        }
+
+        // Создание новой группы
+        async function createGroup(groupData) {
+            try {
+                const response = await fetch("/api/groups", {
+                    method: "POST",
+                    headers: {
+                        "Accept": "application/json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(groupData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Ошибка при создании группы');
+                }
+
+                await getGroups();
+                resetForm();
+                showMessage("Группа успешно создана!", true);
+
+            } catch (error) {
+                showMessage(error.message);
+                console.error("Error:", error);
+            }
+        }
+
+        // Редактирование группы
+        async function editGroup(id, groupData) {
+            try {
+                const response = await fetch(`/api/groups/${id}`, {
+                    method: "PUT",
+                    headers: {
+                        "Accept": "application/json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(groupData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Ошибка при редактировании группы');
+                }
+
+                await getGroups();
+                resetForm();
+                showMessage("Группа успешно обновлена!", true);
+
+            } catch (error) {
+                showMessage(error.message);
+                console.error("Error:", error);
+            }
+        }
+
+        // Удаление группы
+        async function deleteGroup(id) {
+            if (!confirm("Вы уверены, что хотите удалить эту группу?")) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/groups/${id}`, {
+                    method: "DELETE",
+                    headers: { "Accept": "application/json" }
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Ошибка при удалении группы');
+                }
+
+                await getGroups();
+                showMessage("Группа успешно удалена!", true);
+
+            } catch (error) {
+                showMessage(error.message);
+                console.error("Error:", error);
+            }
+        }
+
+        // Заполнение формы данными группы
+        function fillForm(group) {
+            document.getElementById("groupId").value = group.ID_gruppa;
+            document.getElementById("Kurs").value = group.Kurs;
+            document.getElementById("col_studentov").value = group.col_studentov;
+            document.getElementById("casi").value = group.casi;
+            document.getElementById("Fio_prepoda").value = group.Fio_prepoda;
+            document.getElementById("dIscipline").value = group.dIscipline;
+
+            document.getElementById("saveBtn").textContent = "🔄 Обновить";
+            document.getElementById("saveBtn").style.backgroundColor = "#2196F3";
+        }
+
+        // Сброс формы
+        function resetForm() {
+            document.getElementById("groupId").value = "";
+            document.getElementById("Kurs").value = "";
+            document.getElementById("col_studentov").value = "";
+            document.getElementById("casi").value = "";
+            document.getElementById("Fio_prepoda").value = "";
+            document.getElementById("dIscipline").value = "";
+
+            document.getElementById("saveBtn").textContent = "💾 Сохранить";
+            document.getElementById("saveBtn").style.backgroundColor = "#4CAF50";
+            document.getElementById("messageAlert").style.display = "none";
+        }
+
+        // Создание строки таблицы
+        function createTableRow(group) {
+            const tr = document.createElement("tr");
+            tr.setAttribute("data-rowid", group.ID_gruppa);
+
+            tr.innerHTML = `
+                <td>${group.ID_gruppa}</td>
+                <td>${escapeHtml(group.Kurs)}</td>
+                <td>${escapeHtml(group.col_studentov)}</td>
+                <td>${escapeHtml(group.casi)}</td>
+                <td>${escapeHtml(group.Fio_prepoda)}</td>
+                <td>${escapeHtml(group.dIscipline)}</td>
+                <td class="actions">
+                    <button onclick="getGroup(${group.ID_gruppa})">✏️ Изменить</button>
+                    <button onclick="deleteGroup(${group.ID_gruppa})">🗑️ Удалить</button>
+                </td>
+            `;
+
+            return tr;
+        }
+
+        // Экранирование HTML для безопасности
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Валидация формы
+        function validateForm() {
+            const Kurs = document.getElementById("Kurs").value.trim();
+            const col_studentov = document.getElementById("col_studentov").value;
+            const casi = document.getElementById("casi").value;
+            const Fio_prepoda = document.getElementById("Fio_prepoda").value.trim();
+            const dIscipline = document.getElementById("dIscipline").value.trim();
+
+            if (!Kurs) {
+                showMessage("Пожалуйста, введите курс!");
+                return false;
+            }
+            if (!col_studentov || col_studentov < 1) {
+                showMessage("Количество студентов должно быть не менее 1!");
+                return false;
+            }
+            if (!casi || casi < 1) {
+                showMessage("Объем часов должен быть не менее 1!");
+                return false;
+            }
+            if (!Fio_prepoda) {
+                showMessage("Пожалуйста, введите ФИО преподавателя!");
+                return false;
+            }
+            if (!dIscipline) {
+                showMessage("Пожалуйста, введите название дисциплины!");
+                return false;
+            }
+
+            return true;
+        }
+
+        // Обработчики событий
+        document.getElementById("resetBtn").addEventListener("click", resetForm);
+
+        document.getElementById("saveBtn").addEventListener("click", async function() {
+            if (!validateForm()) {
+                return;
+            }
+
+            const id = document.getElementById("groupId").value;
+            const groupData = {
+                Kurs: document.getElementById("Kurs").value.trim(),
+                col_studentov: parseInt(document.getElementById("col_studentov").value),
+                casi: parseInt(document.getElementById("casi").value),
+                Fio_prepoda: document.getElementById("Fio_prepoda").value.trim(),
+                dIscipline: document.getElementById("dIscipline").value.trim()
+            };
+
+            if (id) {
+                await editGroup(parseInt(id), groupData);
+            } else {
+                await createGroup(groupData);
+            }
+        });
+
+        // Загрузка групп при старте
+        document.addEventListener('DOMContentLoaded', function() {
+            getGroups();
+        });
+
+        // Сделаем функции глобальными для обработчиков onclick
+        window.getGroup = getGroup;
+        window.deleteGroup = deleteGroup;
+    </script>
+</body>
+</html>
